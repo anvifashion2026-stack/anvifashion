@@ -15,12 +15,15 @@
 <meta property="og:title" content="ANVI Fashion Jewellery | Diamond Replica &amp; Imitation Jewellery Online">
 <meta property="og:description" content="Affordable diamond-replica, anti-tarnish and imported fashion jewellery for saree, salwar and western looks. Order on WhatsApp; delivery across India.">
 <meta property="og:url" content="https://store.anvifashion.in/">
-<meta property="og:image" content="https://store.anvifashion.in/instagram.png">
+<meta property="og:image" content="https://store.anvifashion.in/og-image.svg">
 <meta property="og:locale" content="en_IN">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ANVI Fashion Jewellery — diamond replica and imitation jewellery">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ANVI Fashion Jewellery | Diamond Replica &amp; Imitation Jewellery Online">
 <meta name="twitter:description" content="Affordable diamond-replica, anti-tarnish and imported fashion jewellery for every look. Order on WhatsApp.">
-<meta name="twitter:image" content="https://store.anvifashion.in/instagram.png">
+<meta name="twitter:image" content="https://store.anvifashion.in/og-image.svg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Store","@id":"https://store.anvifashion.in/#store","name":"ANVI Fashion Jewellery","url":"https://store.anvifashion.in/","email":"anvifashion2026@gmail.com","telephone":"+91-95855-11457","priceRange":"₹₹","currenciesAccepted":"INR","address":{"@type":"PostalAddress","streetAddress":"No. 223, DS Max Starry, Shikaripalya Main Road, Electronic City Phase 1","addressLocality":"Bangalore","postalCode":"560100","addressCountry":"IN"},"openingHours":"Mo-Su 10:00-20:00","sameAs":["https://www.instagram.com/anvi_fashion_jewels","https://www.facebook.com/people/ANVI-Fashion-Jewellery/61588402380135"]},
@@ -1009,13 +1012,31 @@ footer{border-top:1px solid var(--line); padding:26px 0; }
       </div>
     </div>
 
+    <div class="gift-chips" role="group" aria-label="Gift collections">
+      <button type="button" class="gift-chip" data-gift-max="499">🎁 Gifts under ₹499</button>
+      <button type="button" class="gift-chip" data-gift-max="999">🎁 Gifts under ₹999</button>
+      <button type="button" class="gift-chip gift-clear" id="giftClear" hidden>✕ Clear gift filter</button>
+      <a class="gift-chip gift-link" href="/collections/gifts-under-999/">Gift collection page →</a>
+    </div>
+
     <div class="filters" id="filterRow">
       <!-- filter pills injected by JS -->
     </div>
 
     <div class="catalogue-search-wrap">
       <input type="search" id="productSearch" class="catalogue-search" placeholder="Search products by keyword (e.g. Heart)" aria-label="Search products by keyword" autocomplete="off">
-      <span class="search-hint">Search within the selected category by product name or description.</span>
+      <span class="search-hint">Search across all categories by product name or description.</span>
+      <div class="shop-toolbar">
+        <label class="sort-label" for="sortSelect">Sort
+          <select id="sortSelect" class="sort-select">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name-asc">Name: A–Z</option>
+          </select>
+        </label>
+        <span class="result-count" id="resultCount" aria-live="polite"></span>
+      </div>
     </div>
 
     <div class="product-grid" id="productGrid">
@@ -1198,9 +1219,23 @@ footer{border-top:1px solid var(--line); padding:26px 0; }
 <footer>
   <div class="wrap footer-row">
     <p>© <span id="year"></span> ANVI Fashion Jewellery. All rights reserved.</p>
+    <nav class="footer-links" aria-label="Policies and information">
+      <a href="/shipping-returns/">Shipping &amp; Returns</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/wholesale/">Wholesale</a>
+      <a href="/collections/anti-tarnish/">Anti-Tarnish</a>
+      <a href="/collections/antique/">Antique</a>
+      <a href="/collections/diamond-replica/">Diamond Replica</a>
+    </nav>
     <p class="made">Designed for everyday shine ✦ with love and care by vidhudigitals</p>
   </div>
 </footer>
+
+<nav class="mobile-action-bar" aria-label="Quick actions">
+  <a href="#shop" class="mab-shop">Shop</a>
+  <a href="https://wa.me/919585511457?text=Hi%20ANVI%20Fashion%20Jewellery!%20I%20want%20to%20order." target="_blank" rel="noopener" class="mab-wa">WhatsApp to order</a>
+</nav>
 
 <!-- ================= CART DRAWER ================= -->
 <div class="overlay" id="overlay"></div>
@@ -1292,6 +1327,9 @@ let ALL_PRODUCTS = [];
 let ACTIVE_CATEGORY = "All";
 let PRODUCT_SEARCH_TERM = "";
 let ACTIVE_SUBCATEGORY = "";
+let ACTIVE_PRICE_MAX = 0; // gift filter: 499 / 999, 0 = off
+let SORT_MODE = "featured";
+let LAST_LIST_TRACK_KEY = "";
 const RING_SIZES = ["5", "6", "7", "8", "Free"];
 let CART = []; // { id, cartKey, title, price, category, image, qty }
 
@@ -1608,6 +1646,8 @@ function renderFilters(){
 
     btn.addEventListener("click", () => {
       ACTIVE_CATEGORY = cat;
+      ACTIVE_PRICE_MAX = 0;
+      syncGiftChips();
       ACTIVE_SUBCATEGORY = "";
       PRODUCT_SEARCH_TERM = "";
       if(productSearchInput) productSearchInput.value = "";
@@ -1622,13 +1662,7 @@ const productSearchInput = document.getElementById("productSearch");
 if(productSearchInput){
   productSearchInput.addEventListener("input", () => {
     PRODUCT_SEARCH_TERM = productSearchInput.value.trim().toLowerCase();
-    if(ACTIVE_SUBCATEGORY){
-      const entries = getSubCategoryEntries(ACTIVE_CATEGORY);
-      let entry = entries.find(e => e.name.toLowerCase() === ACTIVE_SUBCATEGORY.toLowerCase());
-
-      if(entry) renderVariantProducts(entry.products, isRingSubCategory(entry.name));
-      return;
-    }
+    // Global search across every category (renderProducts handles it).
     renderProducts();
   });
 }
@@ -1662,6 +1696,38 @@ function getCategoryProducts(category){
     : ALL_PRODUCTS.filter(p => normalizeCategoryKey(p.googleCategory) === key);
 }
 
+function sortProducts(list){
+  const arr = [...list];
+  if(SORT_MODE === "price-asc") arr.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));
+  else if(SORT_MODE === "price-desc") arr.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+  else if(SORT_MODE === "name-asc") arr.sort((a,b)=>String(a.title||"").localeCompare(String(b.title||""),"en",{sensitivity:"base"}));
+  return arr;
+}
+function productMatchesTerm(p, term){
+  const searchable = [p.title, p.description, p.id, p.googleCategory, p.subCategory, p.design, p.brand, p.color, p.material, p.size].join(" ").toLowerCase();
+  return searchable.includes(term);
+}
+function updateResultCount(count, label){
+  const el = document.getElementById("resultCount");
+  if(el) el.textContent = count === null ? "" : `${count} product${count === 1 ? "" : "s"}${label ? " · " + label : ""}`;
+}
+function trackViewItemList(listName, list){
+  if(!window.anviTrack) return;
+  const key = listName + "|" + list.length + "|" + SORT_MODE;
+  if(key === LAST_LIST_TRACK_KEY) return;
+  LAST_LIST_TRACK_KEY = key;
+  window.anviTrack("view_item_list", {item_list_name: listName, items: list.slice(0,20).map(p=>({item_id:p.id||"",item_name:p.title||"",item_category:p.googleCategory||"",price:Number(p.price)||0}))});
+}
+function trackSelectItem(p, listName){
+  if(window.anviTrack) window.anviTrack("select_item", {item_list_name: listName || ACTIVE_CATEGORY, items:[{item_id:p.id||"",item_name:p.title||"",item_category:p.googleCategory||"",price:Number(p.price)||0}]});
+}
+function syncGiftChips(){
+  document.querySelectorAll(".gift-chip[data-gift-max]").forEach(chip=>{
+    chip.classList.toggle("active", Number(chip.dataset.giftMax) === ACTIVE_PRICE_MAX);
+  });
+  const clear = document.getElementById("giftClear");
+  if(clear) clear.hidden = !ACTIVE_PRICE_MAX;
+}
 function getSubCategoryEntries(category){
   const products = getCategoryProducts(category);
   const map = new Map();
@@ -1873,15 +1939,9 @@ function renderVariantProducts(products, isRing){
   const wrap = document.getElementById("variantProductGrid");
   if(!wrap) return;
 
-  const term = PRODUCT_SEARCH_TERM;
-  const filtered = !term ? products : products.filter(p => {
-    const searchable = [
-      p.title, p.description, p.id, p.googleCategory,
-      p.subCategory, p.design, p.brand, p.color, p.material,
-      p.size
-    ].join(" ").toLowerCase();
-    return searchable.includes(term);
-  });
+  const filtered = sortProducts(products);
+  updateResultCount(filtered.length, ACTIVE_SUBCATEGORY || ACTIVE_CATEGORY);
+  trackViewItemList(`${ACTIVE_CATEGORY} / ${ACTIVE_SUBCATEGORY}`, filtered);
 
   // Rings are grouped by Design because each design can have multiple size/SKU
   // variants. For non-ring sub-categories, keep the same design grouping but
@@ -2112,7 +2172,7 @@ function renderVariantProducts(products, isRing){
           event.preventDefault();
           event.stopPropagation();
         }
-        openProductModal(card._selectedVariant || primary);
+        trackSelectItem(card._selectedVariant || primary, ACTIVE_SUBCATEGORY || ACTIVE_CATEGORY); openProductModal(card._selectedVariant || primary);
       };
       media.addEventListener("click", openDetails);
       media.addEventListener("keydown", event => {
@@ -2122,7 +2182,7 @@ function renderVariantProducts(products, isRing){
 
     card.addEventListener("click", event => {
       if(event.target.closest(".variant-size-btn, .variant-add-btn, .variant-product-media, .variant-qty-btn")) return;
-      openProductModal(card._selectedVariant || primary);
+      trackSelectItem(card._selectedVariant || primary, ACTIVE_SUBCATEGORY || ACTIVE_CATEGORY); openProductModal(card._selectedVariant || primary);
     });
 
     if(addBtn){
@@ -2169,25 +2229,27 @@ function renderVariantProducts(products, isRing){
 
 function renderProducts(){
   const grid = document.getElementById("productGrid");
-  const categoryProducts = getCategoryProducts(ACTIVE_CATEGORY);
+  const term = PRODUCT_SEARCH_TERM;
+  const globalMode = !!term || !!ACTIVE_PRICE_MAX;
 
-  // Keep the normal google_product_category filter intact.
-  // If the selected Google category has Sub-Category values, use the two-level variant view.
-  if(ACTIVE_CATEGORY !== "All" && showCategoryVariantView(ACTIVE_CATEGORY)){
+  // Gift filter and search work across the full catalogue.
+  if(!globalMode && ACTIVE_CATEGORY !== "All" && showCategoryVariantView(ACTIVE_CATEGORY)){
     return;
   }
 
   hideCategoryVariantView();
-  const term = PRODUCT_SEARCH_TERM;
-  const list = !term ? categoryProducts : categoryProducts.filter(p => {
-    const searchable = [p.title, p.description, p.id, p.googleCategory, p.brand, p.color].join(" ").toLowerCase();
-    return searchable.includes(term);
-  });
+  let base = globalMode ? ALL_PRODUCTS : getCategoryProducts(ACTIVE_CATEGORY);
+  if(ACTIVE_PRICE_MAX) base = base.filter(p => (Number(p.price)||0) > 0 && (Number(p.price)||0) <= ACTIVE_PRICE_MAX);
+  if(term) base = base.filter(p => productMatchesTerm(p, term));
+  const list = sortProducts(base);
+  const listLabel = ACTIVE_PRICE_MAX ? `Gifts under ₹${ACTIVE_PRICE_MAX}` : (term ? `Search: ${term}` : ACTIVE_CATEGORY);
+  updateResultCount(ALL_PRODUCTS.length ? list.length : null, listLabel);
+  if(ALL_PRODUCTS.length) trackViewItemList(listLabel, list);
 
   if(list.length === 0){
     // Preserve the detailed catalogue loading error set by loadProducts().
     if(ALL_PRODUCTS.length === 0 && grid.innerHTML.includes("Products could not be loaded")) return;
-    grid.innerHTML = `<div class="grid-status">${term ? `No products matching “${escapeHtml(term)}” in ${escapeHtml(ACTIVE_CATEGORY)}.` : `No products in this category yet.`}</div>`;
+    grid.innerHTML = `<div class="grid-status">${term ? `No products matching “${escapeHtml(term)}” in the catalogue.` : (ACTIVE_PRICE_MAX ? `No gifts under ₹${ACTIVE_PRICE_MAX} right now.` : `No products in this category yet.`)}</div>`;
     return;
   }
 
@@ -2226,6 +2288,7 @@ function renderProducts(){
     // Clicking the image, title or tile opens the full product details.
     card.addEventListener("click", (event) => {
       if(event.target.closest(".add-btn")) return;
+      trackSelectItem(p, ACTIVE_PRICE_MAX ? `Gifts under ₹${ACTIVE_PRICE_MAX}` : ACTIVE_CATEGORY);
       openProductModal(p);
     });
     card.addEventListener("keydown", (event) => {
@@ -2541,6 +2604,12 @@ function renderCart(){
 
   const totalQty = CART.reduce((s, i) => s + i.qty, 0);
   countEl.textContent = totalQty;
+  const checkoutBtnEl = document.getElementById("checkoutBtn");
+  if(checkoutBtnEl){
+    checkoutBtnEl.disabled = CART.length === 0;
+    checkoutBtnEl.setAttribute("aria-disabled", CART.length === 0 ? "true" : "false");
+    checkoutBtnEl.title = CART.length === 0 ? "Your bag is empty" : "";
+  }
 
   if(CART.length === 0){
     itemsEl.innerHTML = `
@@ -3102,6 +3171,28 @@ body.theme-pongal{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
   .hero h1{font-size:clamp(36px,11vw,48px)}
   .hero p.lede,.hero-festival-note{max-width:92%}
 }
+/* --- Plan missed actions: gift chips, sort, mobile bar, footer links --- */
+.gift-chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;position:relative;z-index:2}
+.gift-chip{border:1px solid var(--gold,#B08D57);background:#fff;color:var(--wine,#521E2A);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.gift-chip.active{background:var(--wine,#521E2A);color:#FAF6F0}
+.gift-chip.gift-clear{border-color:#c9b8a6;color:#5B4F45}
+.shop-toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:10px}
+.sort-label{font-size:13px;color:#5B4F45;display:inline-flex;gap:8px;align-items:center}
+.sort-select{padding:8px 10px;border:1px solid #d8c9b8;border-radius:6px;background:#fff;font:inherit;font-size:13.5px;color:#26201C}
+.result-count{font-size:13px;color:#5B4F45}
+.checkout-btn:disabled{opacity:.45;cursor:not-allowed}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:10px 0}
+.footer-links a{font-size:13px;color:var(--wine,#521E2A);text-decoration:underline;text-underline-offset:3px}
+.mobile-action-bar{display:none}
+@media (max-width:860px){
+  body{padding-bottom:64px}
+  .mobile-action-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#FAF6F0;border-top:1px solid #E4D6C7;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:10px;box-shadow:0 -6px 18px rgba(38,32,28,.12)}
+  .mobile-action-bar a{flex:1;text-align:center;padding:12px 8px;border-radius:6px;font-weight:700;font-size:14.5px;text-decoration:none}
+  .mab-shop{background:var(--wine,#521E2A);color:#FAF6F0}
+  .mab-wa{background:#25D366;color:#102d1b}
+  #anviWhatsAppBtn{bottom:84px!important}
+  #scrollProgressBtn{bottom:150px!important}
+}
 @media (max-width:600px){
   #anviWhatsAppBtn {
     right: 16px;
@@ -3138,7 +3229,7 @@ document.addEventListener('click', function(event){
   var link = event.target.closest && event.target.closest('a[href]');
   if(!link || !window.anviTrack) return;
   var href = link.href || '';
-  if(href.indexOf('wa.me/') !== -1) window.anviTrack('whatsapp_click', {link_url: href, page_location: window.location.href});
+  if(href.indexOf('wa.me/') !== -1){ window.anviTrack('whatsapp_click', {link_url: href, page_location: window.location.href}); window.anviTrack('generate_lead', {link_url: href, page_location: window.location.href, currency: 'INR'}); }
   else if(href.indexOf('instagram.com/') !== -1) window.anviTrack('instagram_click', {link_url: href});
   else if(href.indexOf('tel:') === 0) window.anviTrack('call_click', {link_url: href});
   else if(href.indexOf('mailto:') === 0) window.anviTrack('email_click', {link_url: href});
@@ -3147,6 +3238,36 @@ var anviSearchInput = document.getElementById('productSearch');
 if(anviSearchInput) anviSearchInput.addEventListener('change', function(){
   if(window.anviTrack && anviSearchInput.value.trim()) window.anviTrack('search', {search_term: anviSearchInput.value.trim()});
 });
+</script>
+<script>
+/* Gift quick filters + sort (plan missed actions, Dec 2026). */
+document.querySelectorAll('.gift-chip[data-gift-max]').forEach(function(chip){
+  chip.addEventListener('click', function(){
+    var max = Number(chip.dataset.giftMax) || 0;
+    ACTIVE_PRICE_MAX = (ACTIVE_PRICE_MAX === max) ? 0 : max;
+    ACTIVE_SUBCATEGORY = "";
+    syncGiftChips();
+    renderProducts();
+    var shop = document.getElementById('shop');
+    if(shop) shop.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+var giftClearBtn = document.getElementById('giftClear');
+if(giftClearBtn) giftClearBtn.addEventListener('click', function(){
+  ACTIVE_PRICE_MAX = 0; syncGiftChips(); renderProducts();
+});
+var sortSelectEl = document.getElementById('sortSelect');
+if(sortSelectEl) sortSelectEl.addEventListener('change', function(){
+  SORT_MODE = sortSelectEl.value || 'featured';
+  LAST_LIST_TRACK_KEY = "";
+  if(ACTIVE_SUBCATEGORY && !PRODUCT_SEARCH_TERM && !ACTIVE_PRICE_MAX){
+    var entries = getSubCategoryEntries(ACTIVE_CATEGORY);
+    var entry = entries.find(function(e){ return e.name.toLowerCase() === ACTIVE_SUBCATEGORY.toLowerCase(); });
+    if(entry){ renderVariantProducts(entry.products, isRingSubCategory(entry.name)); return; }
+  }
+  renderProducts();
+});
+if(typeof renderCart === 'function') renderCart();
 </script>
 </body>
 </html>
