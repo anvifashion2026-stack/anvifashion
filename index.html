@@ -1013,10 +1013,11 @@ footer{border-top:1px solid var(--line); padding:26px 0; }
     </div>
 
     <div class="gift-chips" role="group" aria-label="Gift collections">
-      <button type="button" class="gift-chip" data-gift-max="499">🎁 Gifts under ₹499</button>
-      <button type="button" class="gift-chip" data-gift-max="999">🎁 Gifts under ₹999</button>
+      <button type="button" class="gift-chip" data-gift-range="under-499">🎁 Gifts under ₹499</button>
+      <button type="button" class="gift-chip" data-gift-range="500-999">🎁 Gifts ₹500–₹999</button>
+      <button type="button" class="gift-chip" data-gift-range="above-999">🎁 Gifts above ₹999</button>
       <button type="button" class="gift-chip gift-clear" id="giftClear" hidden>✕ Clear gift filter</button>
-      <a class="gift-chip gift-link" href="/collections/gifts-under-999/">Gift collection page →</a>
+      <a class="gift-chip gift-link" href="/collections/gifts-500-999/">Gift collection page →</a>
     </div>
 
     <div class="filters" id="filterRow">
@@ -1327,7 +1328,16 @@ let ALL_PRODUCTS = [];
 let ACTIVE_CATEGORY = "All";
 let PRODUCT_SEARCH_TERM = "";
 let ACTIVE_SUBCATEGORY = "";
-let ACTIVE_PRICE_MAX = 0; // gift filter: 499 / 999, 0 = off
+let ACTIVE_GIFT_RANGE = ""; // gift filter: "under-499" | "500-999" | "above-999", "" = off
+const GIFT_RANGE_LABELS = {"under-499":"Gifts under ₹499","500-999":"Gifts ₹500–₹999","above-999":"Gifts above ₹999"};
+function giftRangeLabel(){ return GIFT_RANGE_LABELS[ACTIVE_GIFT_RANGE] || ""; }
+function inGiftRange(price){
+  const n = Number(price) || 0;
+  if(ACTIVE_GIFT_RANGE === "under-499") return n > 0 && n <= 499;
+  if(ACTIVE_GIFT_RANGE === "500-999") return n >= 500 && n <= 999;
+  if(ACTIVE_GIFT_RANGE === "above-999") return n > 999;
+  return true;
+}
 let SORT_MODE = "featured";
 let LAST_LIST_TRACK_KEY = "";
 const RING_SIZES = ["5", "6", "7", "8", "Free"];
@@ -1646,7 +1656,7 @@ function renderFilters(){
 
     btn.addEventListener("click", () => {
       ACTIVE_CATEGORY = cat;
-      ACTIVE_PRICE_MAX = 0;
+      ACTIVE_GIFT_RANGE = "";
       syncGiftChips();
       ACTIVE_SUBCATEGORY = "";
       PRODUCT_SEARCH_TERM = "";
@@ -1722,11 +1732,11 @@ function trackSelectItem(p, listName){
   if(window.anviTrack) window.anviTrack("select_item", {item_list_name: listName || ACTIVE_CATEGORY, items:[{item_id:p.id||"",item_name:p.title||"",item_category:p.googleCategory||"",price:Number(p.price)||0}]});
 }
 function syncGiftChips(){
-  document.querySelectorAll(".gift-chip[data-gift-max]").forEach(chip=>{
-    chip.classList.toggle("active", Number(chip.dataset.giftMax) === ACTIVE_PRICE_MAX);
+  document.querySelectorAll(".gift-chip[data-gift-range]").forEach(chip=>{
+    chip.classList.toggle("active", chip.dataset.giftRange === ACTIVE_GIFT_RANGE);
   });
   const clear = document.getElementById("giftClear");
-  if(clear) clear.hidden = !ACTIVE_PRICE_MAX;
+  if(clear) clear.hidden = !ACTIVE_GIFT_RANGE;
 }
 function getSubCategoryEntries(category){
   const products = getCategoryProducts(category);
@@ -2230,7 +2240,7 @@ function renderVariantProducts(products, isRing){
 function renderProducts(){
   const grid = document.getElementById("productGrid");
   const term = PRODUCT_SEARCH_TERM;
-  const globalMode = !!term || !!ACTIVE_PRICE_MAX;
+  const globalMode = !!term || !!ACTIVE_GIFT_RANGE;
 
   // Gift filter and search work across the full catalogue.
   if(!globalMode && ACTIVE_CATEGORY !== "All" && showCategoryVariantView(ACTIVE_CATEGORY)){
@@ -2239,17 +2249,17 @@ function renderProducts(){
 
   hideCategoryVariantView();
   let base = globalMode ? ALL_PRODUCTS : getCategoryProducts(ACTIVE_CATEGORY);
-  if(ACTIVE_PRICE_MAX) base = base.filter(p => (Number(p.price)||0) > 0 && (Number(p.price)||0) <= ACTIVE_PRICE_MAX);
+  if(ACTIVE_GIFT_RANGE) base = base.filter(p => inGiftRange(p.price));
   if(term) base = base.filter(p => productMatchesTerm(p, term));
   const list = sortProducts(base);
-  const listLabel = ACTIVE_PRICE_MAX ? `Gifts under ₹${ACTIVE_PRICE_MAX}` : (term ? `Search: ${term}` : ACTIVE_CATEGORY);
+  const listLabel = ACTIVE_GIFT_RANGE ? giftRangeLabel() : (term ? `Search: ${term}` : ACTIVE_CATEGORY);
   updateResultCount(ALL_PRODUCTS.length ? list.length : null, listLabel);
   if(ALL_PRODUCTS.length) trackViewItemList(listLabel, list);
 
   if(list.length === 0){
     // Preserve the detailed catalogue loading error set by loadProducts().
     if(ALL_PRODUCTS.length === 0 && grid.innerHTML.includes("Products could not be loaded")) return;
-    grid.innerHTML = `<div class="grid-status">${term ? `No products matching “${escapeHtml(term)}” in the catalogue.` : (ACTIVE_PRICE_MAX ? `No gifts under ₹${ACTIVE_PRICE_MAX} right now.` : `No products in this category yet.`)}</div>`;
+    grid.innerHTML = `<div class="grid-status">${term ? `No products matching “${escapeHtml(term)}” in the catalogue.` : (ACTIVE_GIFT_RANGE ? `No ${giftRangeLabel().toLowerCase()} right now.` : `No products in this category yet.`)}</div>`;
     return;
   }
 
@@ -2288,7 +2298,7 @@ function renderProducts(){
     // Clicking the image, title or tile opens the full product details.
     card.addEventListener("click", (event) => {
       if(event.target.closest(".add-btn")) return;
-      trackSelectItem(p, ACTIVE_PRICE_MAX ? `Gifts under ₹${ACTIVE_PRICE_MAX}` : ACTIVE_CATEGORY);
+      trackSelectItem(p, ACTIVE_GIFT_RANGE ? giftRangeLabel() : ACTIVE_CATEGORY);
       openProductModal(p);
     });
     card.addEventListener("keydown", (event) => {
@@ -3241,10 +3251,10 @@ if(anviSearchInput) anviSearchInput.addEventListener('change', function(){
 </script>
 <script>
 /* Gift quick filters + sort (plan missed actions, Dec 2026). */
-document.querySelectorAll('.gift-chip[data-gift-max]').forEach(function(chip){
+document.querySelectorAll('.gift-chip[data-gift-range]').forEach(function(chip){
   chip.addEventListener('click', function(){
-    var max = Number(chip.dataset.giftMax) || 0;
-    ACTIVE_PRICE_MAX = (ACTIVE_PRICE_MAX === max) ? 0 : max;
+    var range = chip.dataset.giftRange || "";
+    ACTIVE_GIFT_RANGE = (ACTIVE_GIFT_RANGE === range) ? "" : range;
     ACTIVE_SUBCATEGORY = "";
     syncGiftChips();
     renderProducts();
@@ -3254,13 +3264,13 @@ document.querySelectorAll('.gift-chip[data-gift-max]').forEach(function(chip){
 });
 var giftClearBtn = document.getElementById('giftClear');
 if(giftClearBtn) giftClearBtn.addEventListener('click', function(){
-  ACTIVE_PRICE_MAX = 0; syncGiftChips(); renderProducts();
+  ACTIVE_GIFT_RANGE = ""; syncGiftChips(); renderProducts();
 });
 var sortSelectEl = document.getElementById('sortSelect');
 if(sortSelectEl) sortSelectEl.addEventListener('change', function(){
   SORT_MODE = sortSelectEl.value || 'featured';
   LAST_LIST_TRACK_KEY = "";
-  if(ACTIVE_SUBCATEGORY && !PRODUCT_SEARCH_TERM && !ACTIVE_PRICE_MAX){
+  if(ACTIVE_SUBCATEGORY && !PRODUCT_SEARCH_TERM && !ACTIVE_GIFT_RANGE){
     var entries = getSubCategoryEntries(ACTIVE_CATEGORY);
     var entry = entries.find(function(e){ return e.name.toLowerCase() === ACTIVE_SUBCATEGORY.toLowerCase(); });
     if(entry){ renderVariantProducts(entry.products, isRingSubCategory(entry.name)); return; }

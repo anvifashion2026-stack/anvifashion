@@ -64,7 +64,7 @@ a.btn-wa{display:inline-block;background:#25D366;color:#102d1b;padding:13px 22px
 .pm-full{font-weight:600}
 .pm-note{font-size:13px;color:#5B4F45;margin-top:14px}
 @media(max-width:700px){.tile-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.pm-grid{grid-template-columns:1fr}.pm-media{min-height:260px;aspect-ratio:1}.pm-body{padding:22px}.product-modal{padding:12px}}`
-const FOOTER = `<footer><a href="/">Home</a><a href="/#shop">Shop</a><a href="/collections/gifts-under-999/">Gifts under ₹999</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/wholesale/">Wholesale</a><p>© ANVI Fashion Jewellery · WhatsApp <a href="https://wa.me/919585511457">95855 11457</a></p></footer>`;
+const FOOTER = `<footer><a href="/">Home</a><a href="/#shop">Shop</a><a href="/collections/gifts-under-499/">Gifts under ₹499</a><a href="/collections/gifts-500-999/">Gifts ₹500–₹999</a><a href="/collections/gifts-above-999/">Gifts above ₹999</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/wholesale/">Wholesale</a><p>© ANVI Fashion Jewellery · WhatsApp <a href="https://wa.me/919585511457">95855 11457</a></p></footer>`;
 
 
 const POPUP_HTML = `<div class="product-modal" id="productModal" aria-hidden="true">
@@ -187,15 +187,20 @@ for (const c of catMap.values()) {
     description: `Shop ${c.name.toLowerCase()} fashion jewellery online at ANVI Fashion Jewellery — ${c.items.length} designs with WhatsApp ordering and delivery across India. Free delivery on orders above ₹1,500.`,
   });
 }
-for (const max of [499, 999]) {
-  const items = products.filter((p) => p.priceNum <= max).sort((a, b) => a.priceNum - b.priceNum);
-  collections.push({
-    slug: `gifts-under-${max}`,
-    name: `Gifts under ₹${max}`,
-    items,
-    title: `Jewellery Gifts under ₹${max} for Her`,
-    description: `Affordable jewellery gifts under ₹${max} from ANVI Fashion Jewellery — earrings, chains and festive pieces with WhatsApp ordering and delivery across India.`,
-  });
+const giftRanges = [
+  { slug: "gifts-under-499", name: "Gifts under ₹499", title: "Jewellery Gifts under ₹499 for Her",
+    test: (n) => n > 0 && n <= 499,
+    description: "Affordable jewellery gifts under ₹499 from ANVI Fashion Jewellery — earrings, chains and festive pieces with WhatsApp ordering and delivery across India." },
+  { slug: "gifts-500-999", name: "Gifts ₹500–₹999", title: "Jewellery Gifts ₹500–₹999 for Her",
+    test: (n) => n >= 500 && n <= 999,
+    description: "Jewellery gifts between ₹500 and ₹999 from ANVI Fashion Jewellery — earrings, chains and festive pieces with WhatsApp ordering and delivery across India." },
+  { slug: "gifts-above-999", name: "Gifts above ₹999", title: "Jewellery Gifts above ₹999 for Her",
+    test: (n) => n > 999,
+    description: "Premium jewellery gifts above ₹999 from ANVI Fashion Jewellery — statement sets and festive pieces with WhatsApp ordering and delivery across India. Free delivery on orders above ₹1,500." },
+];
+for (const r of giftRanges) {
+  const items = products.filter((p) => r.test(p.priceNum)).sort((a, b) => a.priceNum - b.priceNum);
+  collections.push({ slug: r.slug, name: r.name, items, title: r.title, description: r.description });
 }
 
 for (const c of collections) {
