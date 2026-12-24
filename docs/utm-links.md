@@ -16,7 +16,7 @@ words separated by `_`, e.g. `pongal_edit_2027`).
 - Reel for a specific product (use the product page):
   `https://store.anvifashion.in/products/smiley-chain-afj00007/?utm_source=instagram&utm_medium=reel&utm_campaign=smiley_chain_reel`
 - Gift collection reel:
-  `https://store.anvifashion.in/collections/gifts-under-999/?utm_source=instagram&utm_medium=reel&utm_campaign=gifts_under_999`
+  `https://store.anvifashion.in/collections/gifts-500-999/?utm_source=instagram&utm_medium=reel&utm_campaign=gifts_500_999`
 
 ## WhatsApp
 

@@ -29,6 +29,11 @@ const driveThumb = (raw) => {
   return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : String(raw || "");
 };
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
+const FESTIVAL_FX = `<style id="anjok-offset-style">:root{--anjok-top:0px}#anjok-fx-canvas{top:var(--anjok-top)!important;bottom:auto!important;height:calc(100% - var(--anjok-top))!important}#anjok-fx-banner{top:max(56px,calc(var(--anjok-top) + 12px))!important}</style>
+<script>/* Keep Anjok Festival FX below the header + announcement bar (ANVI, Dec 2026). */
+(function(){function u(){var h=document.querySelector('header'),a=document.getElementById('festivalAnnouncement'),t=0;if(h)t=Math.max(t,h.getBoundingClientRect().bottom);if(a)t=Math.max(t,a.getBoundingClientRect().bottom);t=Math.max(0,Math.min(t,window.innerHeight));document.documentElement.style.setProperty('--anjok-top',Math.round(t)+'px');}var tick=false;function q(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;u();});}window.addEventListener('scroll',q,{passive:true});window.addEventListener('resize',q);window.addEventListener('load',u);if(document.readyState!=='loading')u();else document.addEventListener('DOMContentLoaded',u);})();
+</script>
+<script src="https://festivalvfxanimations.anjoktechnologies.in/assets/festival-fx.js" data-key="a8a2ebee3dffc734" defer></script>`;
 const GA_SNIPPET = `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}',{currency:'INR'});</script>`;
 const STYLE = `body{font-family:system-ui,sans-serif;margin:0;color:#26201C;background-color:#FAF6F0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M14 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23521E2A' fill-opacity='0.055'/%3E%3Ccircle cx='42' cy='42' r='2.2' fill='%23B08D57' fill-opacity='0.10'/%3E%3C/svg%3E");background-size:56px 56px}main{max-width:860px;margin:0 auto;padding:28px 20px 60px}img{max-width:100%;border-radius:8px}a{color:#521E2A}a.btn{display:inline-block;background:#521E2A;color:#FAF6F0;padding:13px 24px;border-radius:4px;text-decoration:none}.price{font-size:24px;color:#521E2A;font-weight:700}.crumbs{font-size:13.5px;color:#5B4F45}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:20px}.card{background:#fff;border:1px solid #E4D6C7;border-radius:8px;padding:12px;text-decoration:none;color:#26201C}.card img{width:100%;aspect-ratio:1;object-fit:cover}.card .t{font-weight:600;margin:8px 0 2px}.card .p{color:#521E2A;font-weight:700}footer{margin-top:44px;font-size:13px;color:#5B4F45}footer a{margin-right:14px}
 main.collection{max-width:1180px}
@@ -64,7 +69,7 @@ a.btn-wa{display:inline-block;background:#25D366;color:#102d1b;padding:13px 22px
 .pm-full{font-weight:600}
 .pm-note{font-size:13px;color:#5B4F45;margin-top:14px}
 @media(max-width:700px){.tile-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.pm-grid{grid-template-columns:1fr}.pm-media{min-height:260px;aspect-ratio:1}.pm-body{padding:22px}.product-modal{padding:12px}}`
-const FOOTER = `<footer><a href="/">Home</a><a href="/#shop">Shop</a><a href="/collections/gifts-under-999/">Gifts under ₹999</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/wholesale/">Wholesale</a><p>© ANVI Fashion Jewellery · WhatsApp <a href="https://wa.me/919585511457">95855 11457</a></p></footer>`;
+const FOOTER = `<footer><a href="/">Home</a><a href="/#shop">Shop</a><a href="/collections/gifts-under-499/">Gifts under ₹499</a><a href="/collections/gifts-500-999/">Gifts ₹500–₹999</a><a href="/collections/gifts-above-999/">Gifts above ₹999</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/wholesale/">Wholesale</a><p>© ANVI Fashion Jewellery · WhatsApp <a href="https://wa.me/919585511457">95855 11457</a></p></footer>`;
 
 
 const POPUP_HTML = `<div class="product-modal" id="productModal" aria-hidden="true">
@@ -187,15 +192,20 @@ for (const c of catMap.values()) {
     description: `Shop ${c.name.toLowerCase()} fashion jewellery online at ANVI Fashion Jewellery — ${c.items.length} designs with WhatsApp ordering and delivery across India. Free delivery on orders above ₹1,500.`,
   });
 }
-for (const max of [499, 999]) {
-  const items = products.filter((p) => p.priceNum <= max).sort((a, b) => a.priceNum - b.priceNum);
-  collections.push({
-    slug: `gifts-under-${max}`,
-    name: `Gifts under ₹${max}`,
-    items,
-    title: `Jewellery Gifts under ₹${max} for Her`,
-    description: `Affordable jewellery gifts under ₹${max} from ANVI Fashion Jewellery — earrings, chains and festive pieces with WhatsApp ordering and delivery across India.`,
-  });
+const giftRanges = [
+  { slug: "gifts-under-499", name: "Gifts under ₹499", title: "Jewellery Gifts under ₹499 for Her",
+    test: (n) => n > 0 && n <= 499,
+    description: "Affordable jewellery gifts under ₹499 from ANVI Fashion Jewellery — earrings, chains and festive pieces with WhatsApp ordering and delivery across India." },
+  { slug: "gifts-500-999", name: "Gifts ₹500–₹999", title: "Jewellery Gifts ₹500–₹999 for Her",
+    test: (n) => n >= 500 && n <= 999,
+    description: "Jewellery gifts between ₹500 and ₹999 from ANVI Fashion Jewellery — earrings, chains and festive pieces with WhatsApp ordering and delivery across India." },
+  { slug: "gifts-above-999", name: "Gifts above ₹999", title: "Jewellery Gifts above ₹999 for Her",
+    test: (n) => n > 999,
+    description: "Premium jewellery gifts above ₹999 from ANVI Fashion Jewellery — statement sets and festive pieces with WhatsApp ordering and delivery across India. Free delivery on orders above ₹1,500." },
+];
+for (const r of giftRanges) {
+  const items = products.filter((p) => r.test(p.priceNum)).sort((a, b) => a.priceNum - b.priceNum);
+  collections.push({ slug: r.slug, name: r.name, items, title: r.title, description: r.description });
 }
 
 for (const c of collections) {
@@ -254,7 +264,7 @@ ${FOOTER}
 ${POPUP_HTML}
 <script type="application/json" id="collection-products">${popupJson}</script>
 ${POPUP_SCRIPT}
-</body></html>\n`;
+${FESTIVAL_FX}</body></html>\n`;
   const dir = path.join(OUT, "collections", c.slug);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), html);
@@ -315,7 +325,7 @@ ${image ? `<img src="${esc(image)}" alt="${esc(altText(product))}" loading="lazy
 <p><a class="btn" href="${wa}">Order on WhatsApp</a> <a href="/collections/${product.categorySlug}/">More ${esc(product.category)}</a> · <a href="/#shop">Browse the full catalogue</a></p>
 ${relatedHtml}
 ${FOOTER}
-</main></body></html>\n`;
+</main>${FESTIVAL_FX}</body></html>\n`;
   const dir = path.join(OUT, "products", product.slug);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), html);
