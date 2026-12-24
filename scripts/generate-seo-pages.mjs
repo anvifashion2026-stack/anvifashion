@@ -101,7 +101,7 @@ const POPUP_SCRIPT = `<script>
     var media=document.getElementById('pmMedia');
     media.className='pm-media'+(p.image?'':' no-image');
     media.innerHTML=p.image?'<img src="" alt="">':'';
-    if(p.image){ var img=media.querySelector('img'); img.src=p.image; img.alt=p.alt||p.title; }
+    if(p.image){ var img=media.querySelector('img'); img.referrerPolicy='no-referrer'; img.onerror=function(){media.classList.add('no-image');media.innerHTML='';}; img.src=p.image; img.alt=p.alt||p.title; }
     document.getElementById('pmCat').textContent=[p.category,p.subCategory].filter(Boolean).join(' \\u00B7 ');
     document.getElementById('pmTitle').textContent=p.title;
     document.getElementById('pmPrice').textContent=inr(p.price);
@@ -218,7 +218,7 @@ for (const c of collections) {
       { "@type": "ListItem", position: 2, name: c.name, item: pageUrl },
     ],
   };
-  const cards = c.items.map((p) => `<a class="tile" data-slug="${esc(p.slug)}" href="/products/${p.slug}/" aria-label="${esc(p.title)}, ${inr(p.priceNum)} — view details"><div class="tile-media${p.image ? "" : " no-image"}">${p.image ? `<img src="${esc(p.image)}" alt="${esc(altText(p))}" loading="lazy">` : ""}</div><div class="tile-body"><span class="tile-cat">${esc([p.category, p.subCategory].filter(Boolean).join(" · "))}</span><span class="tile-name">${esc(p.title)}</span><span class="tile-price">${inr(p.priceNum)}</span><span class="tile-cta">Tap to view details</span></div></a>`).join("\n");
+  const cards = c.items.map((p) => `<a class="tile" data-slug="${esc(p.slug)}" href="/products/${p.slug}/" aria-label="${esc(p.title)}, ${inr(p.priceNum)} — view details"><div class="tile-media${p.image ? "" : " no-image"}">${p.image ? `<img src="${esc(p.image)}" alt="${esc(altText(p))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.remove()">` : ""}</div><div class="tile-body"><span class="tile-cat">${esc([p.category, p.subCategory].filter(Boolean).join(" · "))}</span><span class="tile-name">${esc(p.title)}</span><span class="tile-price">${inr(p.priceNum)}</span><span class="tile-cta">Tap to view details</span></div></a>`).join("\n");
   const popupData = c.items.map((p) => ({
     slug: p.slug, id: p.id || "", title: p.title, price: p.priceNum,
     category: p.category, subCategory: p.subCategory, image: p.image || "",
@@ -289,7 +289,7 @@ for (const product of products) {
     .filter((p) => p.title !== product.title && p.categorySlug === product.categorySlug)
     .sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0))
     .slice(0, 4);
-  const relatedHtml = related.length ? `<h2>You may also like</h2><div class="grid">${related.map((p) => `<a class="card" href="/products/${p.slug}/">${p.image ? `<img src="${esc(p.image)}" alt="${esc(altText(p))}" loading="lazy">` : ""}<div class="t">${esc(p.title)}</div><div class="p">${inr(p.priceNum)}</div></a>`).join("")}</div>` : "";
+  const relatedHtml = related.length ? `<h2>You may also like</h2><div class="grid">${related.map((p) => `<a class="card" href="/products/${p.slug}/">${p.image ? `<img src="${esc(p.image)}" alt="${esc(altText(p))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.remove()">` : ""}<div class="t">${esc(p.title)}</div><div class="p">${inr(p.priceNum)}</div></a>`).join("")}</div>` : "";
   const wa = `https://wa.me/919585511457?text=${encodeURIComponent(`Hi ANVI Fashion Jewellery! I want to order ${product.title} (₹${price}). ${pageUrl}`)}`;
   const html = `<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="UTF-8">
