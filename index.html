@@ -293,10 +293,10 @@ nav.links a:hover::after{width:100%;}
 @media(max-width:600px){.valentine-art{width:min(190px,48vw);right:2%;bottom:3%;}.festival-christmas .christmas-flight{width:min(220px,55vw);right:2%;}.pongal-cooking-scene{right:14%!important;width:150px!important;}}
 
 /* Premium diya: layered SVG + organic flame animation instead of an emoji/basic CSS shape. */
-/*.festival-lamps{position:absolute;right:4%;bottom:7%;z-index:4;display:flex;align-items:flex-end;gap:18px;pointer-events:none;}
-/*.festival-diya-svg{width:108px;height:88px;overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));animation:diyaBreathe 3.8s ease-in-out infinite;}
-/*.festival-diya-svg.small{width:82px;height:68px;animation-delay:-1.1s;opacity:.92;}
-/*.festival-diya-svg:nth-child(3){animation-delay:-2.2s;opacity:.86;}
+/*.festival-lamps{position:absolute;right:4%;bottom:7%;z-index:4;display:flex;align-items:flex-end;gap:18px;pointer-events:none;} */
+/*.festival-diya-svg{width:108px;height:88px;overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));animation:diyaBreathe 3.8s ease-in-out infinite;} */
+/*.festival-diya-svg.small{width:82px;height:68px;animation-delay:-1.1s;opacity:.92;} */
+/*.festival-diya-svg:nth-child(3){animation-delay:-2.2s;opacity:.86;} */
 .diya-flame{transform-origin:50% 88%;animation:realFlame 1.15s ease-in-out infinite;}
 .diya-flame-core{transform-origin:50% 88%;animation:realFlameCore .72s ease-in-out infinite alternate;}
 .diya-glow{transform-origin:50% 55%;animation:diyaGlow 1.8s ease-in-out infinite;}
@@ -311,11 +311,11 @@ nav.links a:hover::after{width:100%;}
 .festival-ground-glow{position:absolute;right:5%;bottom:2%;width:360px;height:150px;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,179,65,.22),transparent 68%);filter:blur(8px);opacity:.8;}
 
 /* Hand-held sparklers: a physical stick plus a tiny animated hot tip. */
-/* .festival-sparklers{position:absolute;right:17%;bottom:17%;z-index:4;display:flex;gap:58px;transform:rotate(-9deg);pointer-events:none;}
-/* .festival-sparklers span{position:relative;width:2px;height:72px;background:linear-gradient(#d7d7d7,#777);transform:rotate(7deg);transform-origin:bottom center;opacity:.8;}
-/* .festival-sparklers span i{position:absolute;left:50%;top:-4px;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:#fff4b0;box-shadow:0 0 7px 3px rgba(255,190,58,.9),0 0 18px 7px rgba(255,120,20,.35);animation:sparklerTip .42s steps(2,end) infinite;}
-/* .festival-sparklers span:nth-child(2){height:58px;transform:rotate(-5deg);animation-delay:-.18s;}
-/* .festival-sparklers span:nth-child(2) i{animation-delay:-.23s;}
+/* .festival-sparklers{position:absolute;right:17%;bottom:17%;z-index:4;display:flex;gap:58px;transform:rotate(-9deg);pointer-events:none;} */
+/* .festival-sparklers span{position:relative;width:2px;height:72px;background:linear-gradient(#d7d7d7,#777);transform:rotate(7deg);transform-origin:bottom center;opacity:.8;} */
+/* .festival-sparklers span i{position:absolute;left:50%;top:-4px;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:#fff4b0;box-shadow:0 0 7px 3px rgba(255,190,58,.9),0 0 18px 7px rgba(255,120,20,.35);animation:sparklerTip .42s steps(2,end) infinite;} */
+/* .festival-sparklers span:nth-child(2){height:58px;transform:rotate(-5deg);animation-delay:-.18s;} */
+/* .festival-sparklers span:nth-child(2) i{animation-delay:-.23s;} */
 /* @keyframes sparklerTip{0%,100%{transform:translateX(-50%) scale(.75);opacity:.72}35%{transform:translateX(-50%) scale(1.25);opacity:1}70%{transform:translateX(-50%) scale(.9);opacity:.85}}
 
 /* Navratri/Dussehra atmosphere inspired by the supplied reference: soft mandala/arch geometry,
@@ -378,8 +378,6 @@ nav.links a:hover::after{width:100%;}
 }
 @media(prefers-reduced-motion:reduce){
   .festival-scene *,.festival-scene,.festival-particles{animation:none!important;}
-}
-
 }
 
 /* -------- about strip -------- */
@@ -3074,7 +3072,14 @@ html,body{overflow-x:clip}
 .hero-festival{position:relative;z-index:3}
 /* Sections below the hero always sit above hero artwork: no overlap of
    category buttons or the search bar. */
-.about,.service-highlights,.shop,.policy,.contact{position:relative;z-index:1}
+/* Normal flow, explicitly: maroon hero first, About after it, Shop after About. */
+.hero{position:relative!important;display:block!important;height:auto!important;clear:both}
+.hero .wrap{display:block!important;min-height:0!important}
+.hero .wrap>div{max-width:640px}
+.chain-divider{position:relative;z-index:1;background-color:#FAF6F0}
+.about,.service-highlights,.shop,.policy,.contact{position:relative!important;z-index:1;clear:both;margin-top:0!important;transform:none!important;background-color:#FAF6F0}
+.about{display:block!important}
+.shop{display:block!important}
 .shop{padding-top:48px}
 .filters,.catalogue-search-wrap{position:relative;z-index:2}
 section[id]{scroll-margin-top:96px}
