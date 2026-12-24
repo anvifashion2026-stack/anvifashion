@@ -855,7 +855,7 @@ footer{border-top:1px solid var(--line); padding:26px 0; }
 
     <!-- Christmas: one illustrated, animated scene (not separate emoji icons). -->
     <div class="festival-christmas festival-scene festival-scene-christmas" aria-hidden="true">
-      <span class="xstar xs1">✦</span><span class="xstar xs2">✧</span><span class="xstar xs3">✦</span><span class="xstar xs4">✧</span>
+      <div class="snow-layer" aria-hidden="true"><span class="snowflake" style="left:43%;width:4px;height:4px;animation-duration:10s;animation-delay:-10s;--drift:-21px"></span><span class="snowflake" style="left:11%;width:3px;height:3px;animation-duration:9s;animation-delay:-9s;--drift:-21px"></span><span class="snowflake" style="left:66%;width:4px;height:4px;animation-duration:7s;animation-delay:-1s;--drift:3px"></span><span class="snowflake" style="left:55%;width:3px;height:3px;animation-duration:8s;animation-delay:-1s;--drift:11px"></span><span class="snowflake" style="left:56%;width:3px;height:3px;animation-duration:13s;animation-delay:-9s;--drift:-17px"></span><span class="snowflake" style="left:30%;width:3px;height:3px;animation-duration:11s;animation-delay:-9s;--drift:1px"></span><span class="snowflake" style="left:8%;width:4px;height:4px;animation-duration:7s;animation-delay:-8s;--drift:-16px"></span><span class="snowflake" style="left:39%;width:6px;height:6px;animation-duration:8s;animation-delay:-8s;--drift:-17px"></span><span class="snowflake" style="left:75%;width:5px;height:5px;animation-duration:11s;animation-delay:-10s;--drift:-13px"></span><span class="snowflake" style="left:15%;width:4px;height:4px;animation-duration:9s;animation-delay:-1s;--drift:11px"></span><span class="snowflake" style="left:93%;width:3px;height:3px;animation-duration:11s;animation-delay:0s;--drift:15px"></span><span class="snowflake" style="left:28%;width:6px;height:6px;animation-duration:12s;animation-delay:-8s;--drift:3px"></span><span class="snowflake" style="left:42%;width:6px;height:6px;animation-duration:11s;animation-delay:-7s;--drift:-1px"></span><span class="snowflake" style="left:40%;width:4px;height:4px;animation-duration:13s;animation-delay:-2s;--drift:20px"></span><span class="snowflake" style="left:33%;width:3px;height:3px;animation-duration:11s;animation-delay:-4s;--drift:9px"></span><span class="snowflake" style="left:65%;width:5px;height:5px;animation-duration:12s;animation-delay:-7s;--drift:-6px"></span><span class="snowflake" style="left:79%;width:3px;height:3px;animation-duration:7s;animation-delay:-8s;--drift:2px"></span><span class="snowflake" style="left:23%;width:5px;height:5px;animation-duration:8s;animation-delay:-7s;--drift:2px"></span><span class="snowflake" style="left:7%;width:3px;height:3px;animation-duration:13s;animation-delay:-8s;--drift:12px"></span><span class="snowflake" style="left:42%;width:5px;height:5px;animation-duration:12s;animation-delay:-5s;--drift:14px"></span><span class="snowflake" style="left:65%;width:6px;height:6px;animation-duration:7s;animation-delay:-1s;--drift:-7px"></span><span class="snowflake" style="left:62%;width:3px;height:3px;animation-duration:7s;animation-delay:-11s;--drift:20px"></span></div><span class="xstar xs1">✦</span><span class="xstar xs2">✧</span><span class="xstar xs3">✦</span><span class="xstar xs4">✧</span>
       <div class="christmas-flight">
         <svg class="christmas-art" viewBox="0 0 520 210" role="img" aria-label="Santa riding in a sleigh pulled by reindeer">
           <defs>
@@ -3215,6 +3215,59 @@ body.theme-pongal{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
     width: 32px;
     height: 32px;
   }
+}
+
+/* --- Premium animated festival scenes (GIF-quality feel, lightweight SVG/CSS) --- */
+.hero{overflow:hidden}
+.festival-decor{z-index:1}
+.hero .wrap{position:relative;z-index:2}
+/* Christmas / New Year */
+.hero.festival-christmas .xstar{display:block!important;animation:twinkleStar 2.2s ease-in-out infinite!important;text-shadow:0 0 14px #ffe9a8,0 0 34px rgba(255,205,92,.65)}
+.hero.festival-christmas .xs2{animation-delay:-.7s!important}.hero.festival-christmas .xs3{animation-delay:-1.3s!important}.hero.festival-christmas .xs4{animation-delay:-.4s!important}
+.snow-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snowflake{position:absolute;top:-12px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,rgba(255,244,214,.85) 60%,transparent 72%);opacity:0;animation:snowFall linear infinite;will-change:transform,opacity}
+@keyframes snowFall{0%{transform:translate3d(0,-12px,0);opacity:0}12%{opacity:.9}88%{opacity:.75}100%{transform:translate3d(var(--drift,18px),560px,0);opacity:0}}
+.hero.festival-christmas .christmas-flight{left:auto!important;right:2%;top:4%;bottom:auto;width:min(250px,34vw);opacity:.96;z-index:1;animation:sleighGlideX 7s ease-in-out infinite alternate!important;filter:drop-shadow(0 10px 16px rgba(0,0,0,.28))}
+.hero.festival-christmas .christmas-flight svg{display:block!important}
+@keyframes sleighGlideX{from{transform:translate3d(14px,0,0) rotate(-.6deg)}to{transform:translate3d(-26px,-12px,0) rotate(.8deg)}}
+.hero.festival-christmas .christmas-reindeer{animation:reindeerBound .9s ease-in-out infinite alternate!important}
+.hero.festival-christmas .christmas-sleigh-group{animation:sleighGlide 1.8s ease-in-out infinite!important}
+.hero.festival-christmas .sleigh-gift{animation:giftBounce 1.4s ease-in-out infinite alternate!important}
+.christmas-tree-art{transform-origin:50% 96%;animation:treeSway 6s ease-in-out infinite alternate!important;filter:drop-shadow(0 14px 22px rgba(0,0,0,.32)) drop-shadow(0 0 26px rgba(255,205,92,.18))!important}
+@keyframes treeSway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.christmas-tree-art>circle{transform-origin:151px 130px;animation:treeGlowPulse 3.6s ease-in-out infinite!important}
+@keyframes treeGlowPulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+.christmas-tree-art g circle{transform-box:fill-box;transform-origin:center;animation:ornamentTwinkle 2.4s ease-in-out infinite!important}
+.christmas-tree-art g circle:nth-child(2n){animation-delay:-.8s!important}
+.christmas-tree-art g circle:nth-child(3n){animation-delay:-1.5s!important}
+@keyframes ornamentTwinkle{0%,100%{opacity:.72;transform:scale(.9)}50%{opacity:1;transform:scale(1.18)}}
+/* Diwali / Dussehra */
+.hero.festival-diwali #festivalParticles{display:block!important}
+.hero.festival-diwali .festival-ground-glow,.hero.festival-dussehra .festival-ground-glow{display:block!important;animation:groundGlowPulse 3.2s ease-in-out infinite!important}
+@keyframes groundGlowPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:.95;transform:scale(1.05)}}
+.diya-flame{animation:realFlame 1.15s ease-in-out infinite!important}
+.diya-flame-core{animation:realFlameCore .72s ease-in-out infinite alternate!important}
+.diya-glow{animation:diyaGlow 1.8s ease-in-out infinite!important}
+.hero.festival-dussehra::after{animation:mandalaSpin 46s linear infinite!important}
+@keyframes mandalaSpin{to{transform:rotate(360deg)}}
+/* Pongal */
+.hero.festival-pongal .pongal-sun{animation:pongalSunGlow 4s ease-in-out infinite!important}
+.hero.festival-pongal .pongal-sugarcane{animation:sugarcaneSway 3.8s ease-in-out infinite!important}
+.hero.festival-pongal .pongal-pot-art{animation:potSimmer 2.5s ease-in-out infinite!important}
+.hero.festival-pongal .pongal-flame{animation:potFire .45s ease-in-out infinite alternate!important}
+.hero.festival-pongal .pongal-steam{animation:realSteam 2.6s ease-out infinite!important}
+.hero.festival-pongal .steam-b{animation-delay:-.8s!important}.hero.festival-pongal .steam-c{animation-delay:-1.6s!important}
+/* Valentine */
+.hero.festival-valentine .valentine-art{animation:heartFloat 4.5s ease-in-out infinite alternate!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.26)) drop-shadow(0 0 22px rgba(255,120,160,.25))}
+@keyframes heartFloat{from{transform:translateY(4px) rotate(-.8deg)}to{transform:translateY(-10px) rotate(.8deg)}}
+@media(max-width:860px){
+  .hero.festival-christmas .christmas-flight{width:min(160px,42vw);top:2%;right:1%;opacity:.9}
+  .snowflake:nth-child(n+13){display:none}
+  .christmas-tree-art{width:min(210px,52vw)!important;opacity:.92}
+}
+@media(prefers-reduced-motion:reduce){
+  .festival-scene *, .festival-scene, .snowflake, .christmas-tree-art, .hero.festival-dussehra::after{animation:none!important;transition:none!important}
+  .snow-layer{display:none}
 }
 </style>
 
