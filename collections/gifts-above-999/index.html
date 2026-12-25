@@ -134,8 +134,4 @@ a.btn-wa{display:inline-block;background:#25D366;color:#102d1b;padding:13px 22px
   });
 })();
 </script>
-<style id="anjok-offset-style">:root{--anjok-top:0px}#anjok-fx-canvas{top:var(--anjok-top)!important;bottom:auto!important;height:calc(100% - var(--anjok-top))!important}#anjok-fx-banner{top:max(56px,calc(var(--anjok-top) + 12px))!important}</style>
-<script>/* Keep Anjok Festival FX below the header + announcement bar (ANVI, Dec 2026). */
-(function(){function u(){var h=document.querySelector('header'),a=document.getElementById('festivalAnnouncement'),t=0;if(h)t=Math.max(t,h.getBoundingClientRect().bottom);if(a)t=Math.max(t,a.getBoundingClientRect().bottom);t=Math.max(0,Math.min(t,window.innerHeight));document.documentElement.style.setProperty('--anjok-top',Math.round(t)+'px');}var tick=false;function q(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;u();});}window.addEventListener('scroll',q,{passive:true});window.addEventListener('resize',q);window.addEventListener('load',u);if(document.readyState!=='loading')u();else document.addEventListener('DOMContentLoaded',u);})();
-</script>
-<script src="https://festivalvfxanimations.anjoktechnologies.in/assets/festival-fx.js" data-key="a8a2ebee3dffc734" defer></script></body></html>
+<script src="/festival-theme.js" defer></script></body></html>
