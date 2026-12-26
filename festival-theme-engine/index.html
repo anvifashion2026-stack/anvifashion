@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Festival theme demo</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#14102b;color:#fff;padding-bottom:300px}header{padding:36px 20px 12px;font-weight:700}
+section{padding:24px 20px 230px;text-align:center}main{max-width:700px;margin:auto;padding:16px}
+a{display:inline-block;margin:4px;padding:8px 14px;border-radius:8px;color:#fff;text-decoration:none;background:var(--festival-accent,#4f46e5)}</style>
+<header>My Website</header>
+<section data-festival-hero><h1>Welcome to your website</h1><p>Your normal content stays as it is.</p></section>
+<main><h2>Preview a theme</h2><nav id="nav"></nav><p><a href="admin.html">Settings</a></p></main>
+<script src="festival-loader.js"></script>
+<script>
+addEventListener("load", () => {
+  for (const id of ["off", ...FestivalTheme.ids]) {
+    const a = document.createElement("a"); a.href = "?festival=" + id; a.textContent = id; nav.appendChild(a);
+  }
+});
+</script>

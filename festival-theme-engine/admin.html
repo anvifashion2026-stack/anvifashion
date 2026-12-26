@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Festival settings</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:40px 16px 320px;background:#f8fafc;color:#111}label{display:inline-block;margin:4px 12px 4px 0}
+.row{background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px;margin:6px 0}input,select,button{font:inherit;padding:4px}input[type=number]{width:4em}input[type=text]{width:6em}.row input.wide{width:min(100%,28em)}</style>
+<h1>Festival settings</h1>
+<p>Changes here preview only in this tab. To publish, download <b>festival-config.js</b> and replace the file in your repository.</p>
+<div id="top"></div><h2>Calendar</h2><div id="rows"></div>
+<p><button id="save">Download festival-config.js</button></p>
+<script src="festival-config.js"></script><script src="festival-resolver.js"></script><script src="festival-themes.js"></script>
+<script src="festival-scenes.js"></script><script src="festival-engine.js"></script>
+<script>
+const cfg = FESTIVAL_CONFIG, year = +FestivalResolver.todayIn(cfg.timeZone).slice(0, 4);
+function field(parent, text, type, value, onchange) {
+  const l = document.createElement("label"), i = document.createElement("input");
+  i.type = type; if (type === "checkbox") i.checked = value; else i.value = value ?? "";
+  i.onchange = () => { onchange(type === "checkbox" ? i.checked : type === "number" ? +i.value : i.value.trim()); FestivalTheme.refresh(); };
+  l.append(text + " ", i); parent.appendChild(l); return i;
+}
+function select(text, values, onchange) {
+  const l = document.createElement("label"), s = document.createElement("select");
+  for (const [v, n] of values) s.add(new Option(n, v));
+  s.onchange = () => onchange(s.value); l.append(text + " ", s); top_.appendChild(l); return s;
+}
+const top_ = document.getElementById("top");
+const ids = FestivalTheme.ids.map(i => [i, FESTIVAL_THEMES[i].name]);
+select("Preview festival", [["", "none"], ...ids], v => FestivalTheme.preview({ id: v || null }));
+field(top_, "Preview date", "date", "", v => FestivalTheme.preview({ date: v }));
+select("Override", [["", "automatic"], ["off", "original theme"], ...ids], v => { cfg.override = v || null; FestivalTheme.preview(null); }).value = cfg.override || "";
+field(top_, "Brand", "text", cfg.brand, v => cfg.brand = v);
+field(top_, "Region", "text", cfg.region, v => cfg.region = v);
+field(top_, "Intensity", "number", cfg.intensity, v => cfg.intensity = v).step = .1;
+field(top_, "Countdown days", "number", cfg.countdownDays, v => cfg.countdownDays = v);
+for (const r of cfg.schedule) {
+  const row = document.createElement("div"); row.className = "row"; rows.appendChild(row);
+  const t = FESTIVAL_THEMES[r.id];
+  field(row, `${t.icon} ${t.name}`, "checkbox", r.enabled !== false, v => r.enabled = v);
+  if (r.from) {
+    field(row, "from MM-DD", "text", r.from, v => { if (/^\d\d-\d\d$/.test(v)) r.from = v; });
+    field(row, "to", "text", r.to, v => { if (/^\d\d-\d\d$/.test(v)) r.to = v; });
+  } else {
+    for (const y of [...new Set([...Object.keys(r.dates), String(year), String(year + 1)])].sort())
+      field(row, y, "date", r.dates[y] ? `${y}-${r.dates[y]}` : "", v => { if (v) r.dates[y] = v.slice(5); else delete r.dates[y]; });
+    field(row, "days before", "number", r.before, v => r.before = v);
+    field(row, "after", "number", r.after, v => r.after = v);
+  }
+  field(row, "priority", "number", r.priority || 1, v => r.priority = v);
+  const g = field(row, "greeting", "text", cfg.greetings[r.id]?.en, v => { if (v) cfg.greetings[r.id] = { ...cfg.greetings[r.id], en: v }; else delete cfg.greetings[r.id]; });
+  g.className = "wide"; g.placeholder = t.en;
+}
+save.onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([`window.FESTIVAL_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`], { type: "text/javascript" }));
+  a.download = "festival-config.js"; a.click();
+};
+</script>
