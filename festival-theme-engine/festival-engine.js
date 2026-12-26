@@ -35,15 +35,17 @@
   @keyframes float{0%{transform:translateY(20px);opacity:0}15%{opacity:1}100%{transform:translateY(-105px);opacity:0}}@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(3);opacity:0}}
   .hero{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
   .assets{position:fixed;right:8px;bottom:8px;display:flex;gap:8px;pointer-events:none;z-index:2147483000}
-  figure{margin:0;text-align:center;font-size:11px;color:#111;background:#fffd;border-radius:8px;padding:4px}figure img{height:70px;display:block;margin:auto}
-  .card{position:fixed;left:12px;bottom:calc(min(130px,17vh) + 8px);max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;z-index:2147483001;padding:10px 14px;border-radius:14px;color:#fff;box-shadow:0 8px 30px #0005;font-size:13px;line-height:1.45}
-  .card b{display:block;font-size:15px}.card span{display:block}.card small{opacity:.85}
+  figure{margin:0;text-align:center;font-size:11px;color:#521E2A;background:#FAF6F0;border:1px solid #D9BF94;border-radius:8px;padding:4px}figure img{height:70px;display:block;margin:auto}
+  .card{position:fixed;left:12px;bottom:calc(min(130px,17vh) + 8px);max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;z-index:2147483001;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#FAF6F0,#F3ECE3);color:#521E2A;border:1.5px solid #B08D57;box-shadow:0 8px 30px rgba(82,30,42,.35),inset 0 0 0 1px #D9BF94;font-size:13px;line-height:1.45}
+  .card b{display:block;font-size:15px;color:#6E2A3A}.card span{display:block;color:#26201C}.card small{color:#6E2A3A;opacity:.9}
+  .countdown{display:block;margin-top:6px;font-size:11px;color:#6E2A3A}
   .bar{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-  button{font:inherit;font-size:12px;border:1px solid #fff8;border-radius:999px;min-height:28px;padding:2px 10px;cursor:pointer;background:#0003;color:#fff}
-  button:focus-visible{outline:3px solid #fde047}
+  button{font:inherit;font-size:12px;border:1px solid #B08D57;border-radius:999px;min-height:28px;padding:2px 10px;cursor:pointer;background:#6E2A3A;color:#FAF6F0}button:hover{background:#521E2A}
+  button:focus-visible{outline:3px solid #D9BF94;outline-offset:2px}
   .card[hidden]{display:none}
-  .mini{position:fixed;left:12px;bottom:12px;z-index:2147483001;width:44px;height:44px;padding:0;font-size:22px;background:#312e81}
-  .pill{bottom:12px;background:#312e81}
+  .mini{position:fixed;left:12px;bottom:12px;z-index:2147483001;width:44px;height:44px;padding:0;font-size:22px;background:linear-gradient(135deg,#6E2A3A,#521E2A);border:1.5px solid #B08D57;box-shadow:0 6px 18px rgba(82,30,42,.4)}
+  .mini.off{filter:grayscale(1);opacity:.55}
+  .pill{bottom:12px;background:linear-gradient(135deg,#FAF6F0,#F0E1D3);color:#521E2A}
   g[class]{transform-box:fill-box;transform-origin:center}
   .light{animation:light 1.6s ease-in-out infinite alternate backwards}.flame{transform-origin:bottom!important;animation:flame .5s ease-in-out infinite alternate}
   .sway{transform-origin:bottom!important;animation:sway 3s ease-in-out infinite alternate}.wave{transform-origin:left!important;animation:wave 1.4s ease-in-out infinite alternate}
@@ -154,7 +156,7 @@
       const hero = document.querySelector("[data-festival-hero]");
       main.box.className = still ? "still" : "";
       main.box.innerHTML = `<div class="layer" aria-hidden="true"><canvas></canvas>${hero ? "" : scene}</div><div class="assets"></div>
-        <div class="card" role="status" style="background:linear-gradient(135deg,${t.c1},${t.c2})"><b></b><div class="extra"></div><small></small><div class="bar"></div></div>`;
+        <div class="card" role="status" ><b></b><div class="extra"></div><small></small><span class="countdown" aria-live="off"></span><div class="bar"></div></div>`;
       if (hero) {
         const style = hero.getAttribute("style");
         if (getComputedStyle(hero).position === "static") hero.style.position = "relative";
@@ -205,16 +207,28 @@
         };
         tick(); timers.push(setInterval(tick, 1000));
       }
-      // Shrink to a small button so the page is not covered; tap it to reopen.
+      // Countdown, then shrink to the theme icon; tap the icon to hide/unhide the theme.
       if (!info.midnight) {
-        const card = $(".card"), open = button(t.icon, () => { open.remove(); card.hidden = false; card.querySelector("button").focus(); });
-        open.className = "mini"; open.setAttribute("aria-label", `Show ${t.name} greeting`);
-        const shrink = () => {
-          if (card.matches(":hover, :focus-within")) return timers.push(setTimeout(shrink, 4000));
-          card.hidden = true; main.box.appendChild(open);
-        };
-        timers.push(setTimeout(shrink, 8000));
-      }
+        const card = $(".card"), note = $(".countdown");
+        let remaining = 8, themeOff = false;
+        const renderNote = () => note.textContent = `⏳ This pop-up will hide automatically in ${remaining}s. Click the theme icon to hide/unhide the theme.`;
+        const toggle = button(t.icon, () => {
+          themeOff = !themeOff;
+          for (const el of [$(".layer"), $(".assets"), hosts[1]]) if (el) el.style.display = themeOff ? "none" : "";
+          toggle.classList.toggle("off", themeOff);
+          toggle.setAttribute("aria-pressed", String(themeOff));
+          const label = `${themeOff ? "Unhide" : "Hide"} ${t.name} theme`;
+          toggle.setAttribute("aria-label", label); toggle.title = label;
+        });
+        toggle.className = "mini"; toggle.setAttribute("aria-pressed", "false");
+        toggle.setAttribute("aria-label", `Hide ${t.name} theme`); toggle.title = `Hide ${t.name} theme`;
+        const shrink = () => { card.hidden = true; main.box.appendChild(toggle); };
+        renderNote();
+        timers.push(setInterval(() => {
+          if (card.hidden || card.matches(":hover, :focus-within")) return;
+          if (--remaining <= 0) shrink(); else renderNote();
+        }, 1000));
+      } else $(".countdown").remove();
       if (!still) stops.push(particles($("canvas"), t.fx, cfg.intensity || 1));
     }
     return () => {
