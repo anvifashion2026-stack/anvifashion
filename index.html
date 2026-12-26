@@ -792,7 +792,7 @@ footer{border-top:1px solid var(--line); padding:26px 0; }
 <div class="festival-announcement" id="festivalAnnouncement">✨ <strong>Festive Edit is live</strong> · Free delivery on orders above ₹1,500 · WhatsApp to order</div>
 
 <!-- ================= HERO ================= -->
-<section class="hero festival-hero" id="top" data-festival-theme>
+<section class="hero festival-hero" id="top" data-festival-theme data-festival-hero>
   <div class="festival-decor" aria-hidden="true">
     <div class="festival-scene festival-scene-christmas">
       <svg class="scene-art christmas-tree-art" viewBox="0 0 320 390" role="img" aria-label="">
@@ -3356,6 +3356,6 @@ if(sortSelectEl) sortSelectEl.addEventListener('change', function(){
 });
 if(typeof renderCart === 'function') renderCart();
 </script>
-<script src="festival-theme.js" defer></script>
+<script src="festival-theme-engine/festival-loader.js"></script>
 </body>
 </html>
