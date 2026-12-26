@@ -307,6 +307,8 @@ window.FESTIVAL_CONFIG = {
   .step{transform-origin:top!important;animation:step .45s ease-in-out infinite alternate}
   .roll{animation:spin 2s linear infinite}.whirl{animation:spin .8s linear infinite}.tick{animation:spin 60s steps(60) infinite}.rotor{animation:rotor .15s linear infinite alternate}
   .twirl{animation:twirl 1.2s ease-in-out infinite alternate}.launch{animation:launch 3.2s ease-in infinite backwards}
+  .splash{animation:splash 3.5s ease-out infinite backwards}
+  @keyframes splash{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.08);opacity:1}22%{transform:scale(1)}80%{opacity:1}100%{opacity:.25}}
   .spray{animation:spray 1.4s ease-out infinite backwards}.float{animation:float 12s linear infinite backwards}.ripple{animation:ripple 3s ease-out infinite backwards}
   @keyframes ltr{from{transform:translateX(-260px)}to{transform:translateX(1060px)}}@keyframes rtl{from{transform:translateX(1060px)}to{transform:translateX(-260px)}}
   @keyframes step{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}@keyframes rotor{to{transform:scaleX(.2)}}
@@ -318,11 +320,13 @@ window.FESTIVAL_CONFIG = {
   figure{margin:0;text-align:center;font-size:11px;color:#521E2A;background:#FAF6F0;border:1px solid #D9BF94;border-radius:8px;padding:4px}figure img{height:70px;display:block;margin:auto}
   .card{position:fixed;left:12px;bottom:calc(min(130px,17vh) + 8px);max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;z-index:2147483001;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#FAF6F0,#F3ECE3);color:#521E2A;border:1.5px solid #B08D57;box-shadow:0 8px 30px rgba(82,30,42,.35),inset 0 0 0 1px #D9BF94;font-size:13px;line-height:1.45}
   .card b{display:block;font-size:15px;color:#6E2A3A}.card span{display:block;color:#26201C}.card small{color:#6E2A3A;opacity:.9}
+  .countdown{display:block;margin-top:6px;font-size:11px;color:#6E2A3A}
   .bar{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
   button{font:inherit;font-size:12px;border:1px solid #B08D57;border-radius:999px;min-height:28px;padding:2px 10px;cursor:pointer;background:#6E2A3A;color:#FAF6F0}button:hover{background:#521E2A}
   button:focus-visible{outline:3px solid #D9BF94;outline-offset:2px}
   .card[hidden]{display:none}
   .mini{position:fixed;left:12px;bottom:12px;z-index:2147483001;width:44px;height:44px;padding:0;font-size:22px;background:linear-gradient(135deg,#6E2A3A,#521E2A);border:1.5px solid #B08D57;box-shadow:0 6px 18px rgba(82,30,42,.4)}
+  .mini.off{filter:grayscale(1);opacity:.55}
   .pill{bottom:12px;background:linear-gradient(135deg,#FAF6F0,#F0E1D3);color:#521E2A}
   g[class]{transform-box:fill-box;transform-origin:center}
   .light{animation:light 1.6s ease-in-out infinite alternate backwards}.flame{transform-origin:bottom!important;animation:flame .5s ease-in-out infinite alternate}
@@ -363,7 +367,7 @@ window.FESTIVAL_CONFIG = {
     if (!burstFx) list = Array.from({ length: Math.round((w < 600 ? 25 : w < 1000 ? 45 : 80) * amount) }, () => one(true));
     const burst = () => {
       const x = rand(w * .1, w * .9), y = rand(h * .1, h * .4), c = pick();
-      if (fx === "gulal") return list.push({ x, y: rand(0, h), vx: 0, vy: 0, r: rand(25, 60), c, life: 1, fade: .012 });
+      if (fx === "gulal") return list.push({ x, y: rand(0, h), vx: 0, vy: 0, r: rand(28, 58), c, life: 1, fade: .008, a: 0, a0: rand(0, 6.28), arms: Array.from({ length: 11 }, (_, j) => j % 2 ? rand(.55, .8) : rand(.95, 1.5)) });
       for (let i = 0; i < Math.round((w < 600 ? 24 : 40) * amount); i++) { const a = rand(0, 6.28), s = rand(1, 3.5); list.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 2, c, life: 1, fade: rand(.012, .022) }); }
     };
     function frame(time) {
@@ -374,10 +378,22 @@ window.FESTIVAL_CONFIG = {
       list.forEach((p, i) => {
         p.x += p.vx * k; p.y += p.vy * k; p.life -= p.fade * k; p.a += .03 * k;
         if (fx === "fireworks") p.vy += .03 * k; else if (p.y > h + 10 || p.y < -10) list[i] = p = one(false);
-        ctx.globalAlpha = Math.max(p.life, 0) * (fx === "gulal" ? .22 : .85);
-        ctx.fillStyle = p.c; ctx.shadowColor = fx === "snow" ? "#64748b" : p.c; ctx.shadowBlur = fx === "gulal" ? 40 : 4;
+        ctx.globalAlpha = Math.max(p.life, 0) * (fx === "gulal" ? .42 : .85);
+        ctx.fillStyle = p.c; ctx.shadowColor = fx === "snow" ? "#64748b" : p.c; ctx.shadowBlur = fx === "gulal" ? 6 : 4;
         ctx.beginPath();
-        if (fx === "confetti") ctx.rect(p.x, p.y, p.r * 2.4, p.r * 1.2 * Math.abs(Math.cos(p.a * 3)) + 1); else if (fx === "petals" || fx === "marigold") ctx.ellipse(p.x, p.y, p.r * 1.6, p.r * .8, p.a, 0, 6.3); else ctx.arc(p.x, p.y, p.r, 0, 6.3);
+        if (fx === "gulal") {
+          const at = (a, d) => [p.x + Math.cos(a) * d, p.y + Math.sin(a) * d], n = p.arms.length, step = 6.283 / n;
+          const dot = (a, d, s) => { const c = at(a, d); ctx.moveTo(c[0] + s, c[1]); ctx.arc(c[0], c[1], s, 0, 6.283); };
+          ctx.moveTo(...at(p.a0, p.r * .65));
+          p.arms.forEach((len, j) => ctx.quadraticCurveTo(...at(p.a0 + (j + .5) * step, p.r * len), ...at(p.a0 + (j + 1) * step, p.r * .65)));
+          p.arms.forEach((len, j) => {
+            const a = p.a0 + j * step;
+            if (j % 2) return dot(a + .2, p.r * (len + .5), p.r * .07);
+            const s = p.r * .15, base = at(a, p.r * .3), tip = at(a, p.r * (len + .2)), dx = -Math.sin(a) * s * .6, dy = Math.cos(a) * s * .6;
+            ctx.moveTo(base[0] - dx, base[1] - dy); ctx.lineTo(tip[0] - dx, tip[1] - dy); ctx.lineTo(tip[0] + dx, tip[1] + dy); ctx.lineTo(base[0] + dx, base[1] + dy); ctx.closePath();
+            dot(a, p.r * (len + .2), s);
+          });
+        } else if (fx === "confetti") ctx.rect(p.x, p.y, p.r * 2.4, p.r * 1.2 * Math.abs(Math.cos(p.a * 3)) + 1); else if (fx === "petals" || fx === "marigold") ctx.ellipse(p.x, p.y, p.r * 1.6, p.r * .8, p.a, 0, 6.3); else ctx.arc(p.x, p.y, p.r, 0, 6.3);
         ctx.fill();
       });
       list = list.filter(p => p.life > 0);
@@ -422,7 +438,7 @@ window.FESTIVAL_CONFIG = {
       const hero = document.querySelector("[data-festival-hero]");
       main.box.className = still ? "still" : "";
       main.box.innerHTML = `<div class="layer" aria-hidden="true"><canvas></canvas>${hero ? "" : scene}</div><div class="assets"></div>
-        <div class="card" role="status" ><b></b><div class="extra"></div><small></small><div class="bar"></div></div>`;
+        <div class="card" role="status" ><b></b><div class="extra"></div><small></small><span class="countdown" aria-live="off"></span><div class="bar"></div></div>`;
       if (hero) {
         const style = hero.getAttribute("style");
         if (getComputedStyle(hero).position === "static") hero.style.position = "relative";
@@ -473,16 +489,28 @@ window.FESTIVAL_CONFIG = {
         };
         tick(); timers.push(setInterval(tick, 1000));
       }
-      // Shrink to a small button so the page is not covered; tap it to reopen.
+      // Countdown, then shrink to the theme icon; tap the icon to hide/unhide the theme.
       if (!info.midnight) {
-        const card = $(".card"), open = button(t.icon, () => { open.remove(); card.hidden = false; card.querySelector("button").focus(); });
-        open.className = "mini"; open.setAttribute("aria-label", `Show ${t.name} greeting`);
-        const shrink = () => {
-          if (card.matches(":hover, :focus-within")) return timers.push(setTimeout(shrink, 4000));
-          card.hidden = true; main.box.appendChild(open);
-        };
-        timers.push(setTimeout(shrink, 8000));
-      }
+        const card = $(".card"), note = $(".countdown");
+        let remaining = 8, themeOff = false;
+        const renderNote = () => note.textContent = `⏳ This pop-up will hide automatically in ${remaining}s. Click the theme icon to hide/unhide the theme.`;
+        const toggle = button(t.icon, () => {
+          themeOff = !themeOff;
+          for (const el of [$(".layer"), $(".assets"), hosts[1]]) if (el) el.style.display = themeOff ? "none" : "";
+          toggle.classList.toggle("off", themeOff);
+          toggle.setAttribute("aria-pressed", String(themeOff));
+          const label = `${themeOff ? "Unhide" : "Hide"} ${t.name} theme`;
+          toggle.setAttribute("aria-label", label); toggle.title = label;
+        });
+        toggle.className = "mini"; toggle.setAttribute("aria-pressed", "false");
+        toggle.setAttribute("aria-label", `Hide ${t.name} theme`); toggle.title = `Hide ${t.name} theme`;
+        const shrink = () => { card.hidden = true; main.box.appendChild(toggle); };
+        renderNote();
+        timers.push(setInterval(() => {
+          if (card.hidden || card.matches(":hover, :focus-within")) return;
+          if (--remaining <= 0) shrink(); else renderNote();
+        }, 1000));
+      } else $(".countdown").remove();
       if (!still) stops.push(particles($("canvas"), t.fx, cfg.intensity || 1));
     }
     return () => {
