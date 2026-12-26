@@ -3266,5 +3266,26 @@ if(sortSelectEl) sortSelectEl.addEventListener('change', function(){
 if(typeof renderCart === 'function') renderCart();
 </script>
 <script src="festival-theme-engine/festival-loader.js"></script>
+<script>
+/* Keep festival greeting/mini button clear of the sticky mobile Shop/WhatsApp bar.
+   Engine UI lives in an open shadow root, so inject the override there. */
+(function(){
+  var css = '@media(max-width:860px){' +
+    '.mini,.pill{bottom:calc(76px + env(safe-area-inset-bottom))!important}' +
+    '.card:not(.pill){bottom:calc(min(100px,13vh) + 76px + env(safe-area-inset-bottom))!important}' +
+    '.assets{bottom:calc(76px + env(safe-area-inset-bottom))!important}' +
+  '}';
+  function patch(host){
+    if(!host || !host.shadowRoot || host.shadowRoot.querySelector('style[data-anvi-mobile-offset]')) return;
+    var s = document.createElement('style');
+    s.setAttribute('data-anvi-mobile-offset','');
+    s.textContent = css;
+    host.shadowRoot.appendChild(s);
+  }
+  function scan(){ document.querySelectorAll('festival-theme').forEach(patch); }
+  scan();
+  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
