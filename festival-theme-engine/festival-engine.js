@@ -3,7 +3,7 @@
   "use strict";
   const R = window.FestivalResolver, THEMES = window.FESTIVAL_THEMES;
   const PALETTE = { snow: ["#fff", "#dbeafe"], fireworks: ["#fde047", "#c084fc", "#e2e8f0", "#60a5fa"], petals: ["#f59e0b", "#f97316", "#ec4899", "#facc15"],
-    tricolour: ["#ff9933", "#ffffff", "#138808"], stars: ["#fde68a", "#fff7cc"], gulal: ["#ec4899", "#facc15", "#22c55e", "#3b82f6"], embers: ["#fbbf24", "#f97316"] };
+    tricolour: ["#ff9933", "#ffffff", "#138808"], stars: ["#fde68a", "#fff7cc"], gulal: ["#ec4899", "#facc15", "#22c55e", "#3b82f6"], embers: ["#fbbf24", "#f97316"], confetti: ["#fde047", "#ec4899", "#22d3ee", "#a3e635", "#c084fc"], marigold: ["#f59e0b", "#f97316", "#facc15"] };
   const config = () => window.FESTIVAL_CONFIG;
   const memory = {};
   const store = {
@@ -18,7 +18,21 @@
   canvas{position:absolute;inset:0;width:100%;height:100%}
   .head{position:absolute;top:0;left:0;width:100%;height:30px}
   .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(130px,17vh)}
-  .hero .scene{height:100%;max-height:260px;opacity:.95}
+  .hero .scene{height:100%;max-height:280px;opacity:.95}
+  .sky{position:absolute;top:30px;left:0;width:100%;height:100px;overflow:visible}.hero .sky{top:0}
+  .scene{overflow:visible}
+  .ltr{animation:ltr linear infinite}.rtl{animation:rtl linear infinite}
+  .step{transform-origin:top!important;animation:step .45s ease-in-out infinite alternate}
+  .roll{animation:spin 2s linear infinite}.whirl{animation:spin .8s linear infinite}.tick{animation:spin 60s steps(60) infinite}.rotor{animation:rotor .15s linear infinite alternate}
+  .twirl{animation:twirl 1.2s ease-in-out infinite alternate}.launch{animation:launch 3.2s ease-in infinite backwards}
+  .splash{animation:splash 3.5s ease-out infinite backwards}
+  @keyframes splash{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.08);opacity:1}22%{transform:scale(1)}80%{opacity:1}100%{opacity:.25}}
+  .spray{animation:spray 1.4s ease-out infinite backwards}.float{animation:float 12s linear infinite backwards}.ripple{animation:ripple 3s ease-out infinite backwards}
+  @keyframes ltr{from{transform:translateX(-260px)}to{transform:translateX(1060px)}}@keyframes rtl{from{transform:translateX(1060px)}to{transform:translateX(-260px)}}
+  @keyframes step{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}@keyframes rotor{to{transform:scaleX(.2)}}
+  @keyframes twirl{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}@keyframes launch{0%{transform:translateY(40px);opacity:1}80%{opacity:1}100%{transform:translateY(-150px);opacity:0}}
+  @keyframes spray{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),-55px);opacity:0}}
+  @keyframes float{0%{transform:translateY(20px);opacity:0}15%{opacity:1}100%{transform:translateY(-190px);opacity:0}}@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(3);opacity:0}}
   .hero{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
   .assets{position:fixed;right:8px;bottom:8px;display:flex;gap:8px;pointer-events:none;z-index:2147483000}
   figure{margin:0;text-align:center;font-size:11px;color:#111;background:#fffd;border-radius:8px;padding:4px}figure img{height:70px;display:block;margin:auto}
@@ -39,7 +53,7 @@
   @keyframes wave{to{transform:skewY(4deg) scaleX(.95)}}@keyframes bob{to{transform:translateY(-6px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes rise{from{transform:translateY(60px)}}
   @keyframes steam{from{opacity:.8}to{opacity:0;transform:translateY(-24px)}}@keyframes cross{from{transform:translateX(-200px)}to{transform:translateX(900px)}}
   @keyframes bloom{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}@keyframes flow{to{transform:translateX(60px)}}
-  .still *,.still{animation:none!important}.still .cross{transform:translateX(430px)}
+  .still *,.still{animation:none!important}.still .move{transform:translateX(var(--x))}
   @media(max-width:600px){.scene{height:min(100px,13vh)}.card{bottom:calc(min(100px,13vh) + 6px);font-size:12px}.card .extra{display:none}}`;
 
   const head = kind => {
@@ -49,6 +63,9 @@
       const x = i * 40 + 20;
       body += kind === "lights" ? `<g class="light" style="animation-delay:${i % 4 * .3}s"><ellipse cx="${x}" cy="14" rx="5" ry="8" fill="${["#ef4444", "#22c55e", "#60a5fa", "#facc15"][i % 4]}"/></g>`
         : kind === "toran" ? `<path d="M${x} 4q-8 12 0 24q8-12 0-24" fill="#15803d"/><circle cx="${x - 20}" cy="6" r="6" fill="${i % 2 ? "#f97316" : "#facc15"}"/>`
+        : kind === "streamer" ? `<path d="M${x} 0q14 8 0 14t0 14" fill="none" stroke="${["#fde047", "#ec4899", "#22d3ee", "#c084fc"][i % 4]}" stroke-width="4"/>`
+        : kind === "scallop" ? `<path d="M${x - 20} 0q0 22 20 22t20-22" fill="#9d174d" stroke="#fbbf24" stroke-width="2.5"/><circle cx="${x}" cy="24" r="3.5" fill="#fde047"/>`
+        : kind === "chakra" ? `<circle cx="${x}" cy="13" r="8" fill="#fff" stroke="#000080" stroke-width="2"/><path d="M${x - 7} 13h14M${x} 6v14M${x - 5} 8l10 10M${x - 5} 18l10-10" stroke="#000080"/>`
         : `<path d="M${x - 20} 0h40l-20 22z" fill="${["#FF9933", "#fff", "#138808"][i % 3]}"/>`;
     }
     return `<svg class="head" viewBox="0 0 1600 30" preserveAspectRatio="xMidYMin slice"><path d="M0 4H1600" stroke="#854d0e"/>${body}</svg>`;
@@ -66,7 +83,7 @@
     if (!burstFx) list = Array.from({ length: Math.round((w < 600 ? 25 : w < 1000 ? 45 : 80) * amount) }, () => one(true));
     const burst = () => {
       const x = rand(w * .1, w * .9), y = rand(h * .1, h * .4), c = pick();
-      if (fx === "gulal") return list.push({ x, y: rand(0, h), vx: 0, vy: 0, r: rand(25, 60), c, life: 1, fade: .012 });
+      if (fx === "gulal") return list.push({ x, y: rand(0, h), vx: 0, vy: 0, r: rand(28, 58), c, life: 1, fade: .008, a: 0, a0: rand(0, 6.28), arms: Array.from({ length: 11 }, (_, j) => j % 2 ? rand(.55, .8) : rand(.95, 1.5)) });
       for (let i = 0; i < Math.round((w < 600 ? 24 : 40) * amount); i++) { const a = rand(0, 6.28), s = rand(1, 3.5); list.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 2, c, life: 1, fade: rand(.012, .022) }); }
     };
     function frame(time) {
@@ -77,10 +94,22 @@
       list.forEach((p, i) => {
         p.x += p.vx * k; p.y += p.vy * k; p.life -= p.fade * k; p.a += .03 * k;
         if (fx === "fireworks") p.vy += .03 * k; else if (p.y > h + 10 || p.y < -10) list[i] = p = one(false);
-        ctx.globalAlpha = Math.max(p.life, 0) * (fx === "gulal" ? .22 : .85);
-        ctx.fillStyle = p.c; ctx.shadowColor = fx === "snow" ? "#64748b" : p.c; ctx.shadowBlur = fx === "gulal" ? 40 : 4;
+        ctx.globalAlpha = Math.max(p.life, 0) * (fx === "gulal" ? .42 : .85);
+        ctx.fillStyle = p.c; ctx.shadowColor = fx === "snow" ? "#64748b" : p.c; ctx.shadowBlur = fx === "gulal" ? 6 : 4;
         ctx.beginPath();
-        if (fx === "petals") ctx.ellipse(p.x, p.y, p.r * 1.6, p.r * .8, p.a, 0, 6.3); else ctx.arc(p.x, p.y, p.r, 0, 6.3);
+        if (fx === "gulal") {
+          const at = (a, d) => [p.x + Math.cos(a) * d, p.y + Math.sin(a) * d], n = p.arms.length, step = 6.283 / n;
+          const dot = (a, d, s) => { const c = at(a, d); ctx.moveTo(c[0] + s, c[1]); ctx.arc(c[0], c[1], s, 0, 6.283); };
+          ctx.moveTo(...at(p.a0, p.r * .65));
+          p.arms.forEach((len, j) => ctx.quadraticCurveTo(...at(p.a0 + (j + .5) * step, p.r * len), ...at(p.a0 + (j + 1) * step, p.r * .65)));
+          p.arms.forEach((len, j) => {
+            const a = p.a0 + j * step;
+            if (j % 2) return dot(a + .2, p.r * (len + .5), p.r * .07);
+            const s = p.r * .15, base = at(a, p.r * .3), tip = at(a, p.r * (len + .2)), dx = -Math.sin(a) * s * .6, dy = Math.cos(a) * s * .6;
+            ctx.moveTo(base[0] - dx, base[1] - dy); ctx.lineTo(tip[0] - dx, tip[1] - dy); ctx.lineTo(tip[0] + dx, tip[1] + dy); ctx.lineTo(base[0] + dx, base[1] + dy); ctx.closePath();
+            dot(a, p.r * (len + .2), s);
+          });
+        } else if (fx === "confetti") ctx.rect(p.x, p.y, p.r * 2.4, p.r * 1.2 * Math.abs(Math.cos(p.a * 3)) + 1); else if (fx === "petals" || fx === "marigold") ctx.ellipse(p.x, p.y, p.r * 1.6, p.r * .8, p.a, 0, 6.3); else ctx.arc(p.x, p.y, p.r, 0, 6.3);
         ctx.fill();
       });
       list = list.filter(p => p.life > 0);
@@ -119,10 +148,12 @@
       root.style.setProperty("--festival-accent-2", t.c2);
       root.dataset.festival = id;
       const scene = `<svg class="scene" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax meet">${window.FestivalScenes.draw(id, info.year)}</svg>`;
+      const above = window.FestivalScenes.sky(id);
+      const sky = above ? `<svg class="sky" viewBox="0 0 800 100" preserveAspectRatio="xMidYMin meet">${above}</svg>` : "";
       // Optional: <section data-festival-hero> puts the scene inside your hero, behind its content.
       const hero = document.querySelector("[data-festival-hero]");
       main.box.className = still ? "still" : "";
-      main.box.innerHTML = `<div class="layer" aria-hidden="true"><canvas></canvas>${head(t.head)}${hero ? "" : scene}</div><div class="assets"></div>
+      main.box.innerHTML = `<div class="layer" aria-hidden="true"><canvas></canvas>${head(t.head)}${hero ? "" : sky + scene}</div><div class="assets"></div>
         <div class="card" role="status" style="background:linear-gradient(135deg,${t.c1},${t.c2})"><b></b><div class="extra"></div><small></small><div class="bar"></div></div>`;
       if (hero) {
         const style = hero.getAttribute("style");
@@ -132,7 +163,7 @@
         inner.host.style.cssText += ";position:absolute;inset:0;pointer-events:none;z-index:-1";
         inner.box.className = "hero" + (still ? " still" : "");
         inner.box.setAttribute("aria-hidden", "true");
-        inner.box.innerHTML = scene;
+        inner.box.innerHTML = sky + scene;
         stops.push(() => style === null ? hero.removeAttribute("style") : hero.setAttribute("style", style));
       }
       const $ = s => main.shadow.querySelector(s);
